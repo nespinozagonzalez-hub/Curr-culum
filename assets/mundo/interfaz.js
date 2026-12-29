@@ -22,21 +22,25 @@
       if ((e.shiftKey && e.target === primero) || (!e.shiftKey && e.target === lista.at(-1))) { e.preventDefault(); boton.click(); boton.focus(); }
     });
   }
-  // Bandas de paneles: cursos, talleres, juegos y Preu. Cada panel se abre por separado y siempre queda uno abierto.
+  // Bandas de paneles: cursos, talleres, juegos y Preu. Cada panel se abre por separado y se queda abierto.
   // viaje.js lee banda.gami para poner el dado sobre el panel abierto, y también lo abre al avanzar con el scroll.
   document.querySelectorAll('.panos').forEach((banda) => {
     const lista = [...banda.children], botones = lista.map((l) => l.querySelector('button')), principal = lista.map((l) => l.querySelector('[data-principal]'));
     const g = banda.gami = { n: -1, de: 0, total: lista.length, tocada: false, abre };
+    const pone = (k, si) => { lista[k].classList.toggle('abierta', si); botones[k].setAttribute('aria-expanded', si); lista[k].querySelector('.dentro').inert = !si; };
+    // abre(n): abre el panel n y lleva el dado hasta él. Los anteriores siguen abiertos.
     function abre(n) {
-      if (n === g.n) return; g.de = Math.max(0, g.n); g.n = n;
-      lista.forEach((l, k) => { l.classList.toggle('abierta', k === n); botones[k].setAttribute('aria-expanded', k === n); l.querySelector('.dentro').inert = k !== n; });
-      banda.dispatchEvent(new CustomEvent('abre'));
+      if (!lista[n].classList.contains('abierta')) pone(n, true);
+      if (n === g.n) return; g.de = Math.max(0, g.n); g.n = n; banda.dispatchEvent(new CustomEvent('abre'));
     }
-    banda.classList.add('lista'); abre(0);
+    // hasta(n): abre todos los paneles desde el primero hasta el n.
+    g.hasta = (n) => { for (let k = 0; k <= n; k++) if (!lista[k].classList.contains('abierta')) pone(k, true); };
+    banda.classList.add('lista'); lista.forEach((l, k) => pone(k, false)); g.n = 0;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) g.hasta(g.total - 1);
     lista.forEach((l, k) => {
       if (principal[k]) l.classList.add('directo');
       // Cerrado: se abre. Abierto: tocar el dibujo entra al juego.
-      l.addEventListener('click', (e) => { if (e.target.closest('a')) return; g.tocada = true; if (g.n !== k) abre(k); else if (e.detail && !e.target.closest('.dentro')) principal[k]?.click(); /* con teclado se entra por el enlace, no por el título */ });
+      l.addEventListener('click', (e) => { if (e.target.closest('a')) return; g.tocada = true; const ya = l.classList.contains('abierta'); abre(k); if (ya && e.detail && !e.target.closest('.dentro')) principal[k]?.click(); /* con teclado se entra por el enlace, no por el título */ });
     });
     // En pantallas verticales cada panel abierto mide lo que ocupa su contenido.
     const mide = () => lista.forEach((l) => { const d = l.querySelector('.dentro'); l.style.setProperty('--alto-abierto', `calc(${d.offsetHeight}px + 11.6rem)`); });
@@ -58,7 +62,7 @@
       if (tirar.getAttribute('aria-disabled') === 'true') return;
       tirar.setAttribute('aria-disabled', 'true'); g.tocada = true; let n; do { n = Math.floor(Math.random() * g.total); } while (n === g.n);
       await Promise.race([banda.lanza?.(n), new Promise((r) => setTimeout(r, 2600))]);
-      g.abre(n); estado.textContent = `Salió ${n + 1}: ${banda.children[n].querySelector('h3').textContent}`; tirar.textContent = 'Lanzar otra vez'; tirar.removeAttribute('aria-disabled');
+      g.abre(n); [...banda.children].forEach((l, k) => l.classList.toggle('elegida', k === n)); estado.textContent = `Salió ${n + 1}: ${banda.children[n].querySelector('h3').textContent}`; tirar.textContent = 'Lanzar otra vez'; tirar.removeAttribute('aria-disabled');
     });
   }
 })();

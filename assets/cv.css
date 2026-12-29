@@ -17,29 +17,96 @@
 .cortina i:nth-child(6){border-image-source:url(mundo/lapiz-5.webp)}
 .cortina i:nth-child(8){border-image-source:url(mundo/lapiz-6.webp)}
 
-@media(min-width:60.01rem){.mazo .pano.arte .dentro{width:calc(100% - var(--h)*1)}}
-.pizarras.cinco .pano:not(.abierta)::after{display:none}
-/* Bandas de cinco paneles: el abierto ocupa la mitad y los cerrados dejan el nombre sobre el dado */
-@media(min-width:60.01rem) and (min-aspect-ratio:21/20){
-  .panos.cinco{--crece:5;--mini:.44}
-  .panos.cuatro{--crece:3.7;--mini:.5}
-  .panos:is(.cinco,.cuatro) .pano:not(.abierta)>img{transform:translateY(-30%) scale(var(--mini))}
-  .panos:is(.cinco,.cuatro) .pano button span{right:.8rem;bottom:4.6rem;font-size:clamp(.98rem,1.2vw,1.28rem)}
-  .panos.cinco .pano button span{left:1.2rem;font-size:clamp(.92rem,1.08vw,1.2rem)}
-  .panos:is(.cinco,.cuatro) .pano.abierta>img{transform:scale(.8);transform-origin:100% 100%}
-  .panos:is(.cinco,.cuatro) .pano .dentro{width:calc(100% - var(--h)*.74);max-width:29rem}
+/* Menú de juego: teclas grandes en la portada y las mismas, más chicas, en la barra */
+.sobre{position:sticky;top:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;z-index:2;pointer-events:none;overflow:hidden}
+.viaje .viajero{--d:clamp(66px,5.7vw,92px)}
+:where(.teclas,#menu) a{display:grid;justify-items:center;align-content:center;color:#fff;font-weight:700;line-height:1.1;text-decoration:none;background:#17407d;box-shadow:0 5px 0 #071f42;transition:background-color .15s,color .15s,translate .15s}
+:where(.teclas,#menu) img{width:auto}
+.teclas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(.5rem,.9vw,.9rem)}
+.teclas a{height:100%;gap:.5rem;padding:.9rem .3rem .85rem;border-radius:18px;font-size:clamp(.95rem,1.12vw,1.1rem)}
+.teclas img{height:clamp(4.6rem,11.5svh,6.6rem)}
+.teclas .cursor a,#menu a[aria-current]{background:#ffc24d;color:var(--tinta);box-shadow:0 5px 0 #b9741a}
+.teclas a:active,#menu a:active{translate:0 4px}
+.viaje .inicio .fijo{min-height:100vh;min-height:100svh;flex-direction:column;align-items:stretch;justify-content:space-between;gap:1.4rem;padding-bottom:2rem}
+.viaje .inicio .texto{align-self:flex-start}
+@media(min-width:78.01rem){.viaje .inicio p{max-width:33rem}.viaje .inicio .texto{width:auto}}
+
+@media(min-width:78.01rem){
+  .navega{gap:1.1rem}
+  #menu{gap:.4rem;margin-inline:auto 0;transition:opacity .25s,translate .25s,visibility .25s}
+  #menu a{color:#fff;width:clamp(5.15rem,6vw,5.9rem);gap:.2rem;padding:.35rem .1rem .4rem;border-radius:11px;font-size:.8rem;box-shadow:0 3px 0 #071f42}
+  #menu img{height:2.1rem}
+  #menu>a::after{display:none}
+  #menu a:hover{background:#25569a}
+  #menu a[aria-current]{background:#ffc24d;box-shadow:0 3px 0 #b9741a}
+  .es-noche .barra:not(:has(#menu.visible)) #menu>a[aria-current]{color:var(--tinta)}
+  /* En la portada el menú grande ya está a la vista */
+  .menu-abajo #menu{opacity:0;visibility:hidden;translate:0 -1.5rem}
 }
 
-@media(min-width:60.01rem) and (max-width:76rem) and (min-aspect-ratio:21/20){
-  .panos.cinco .pano button span{left:50%;right:auto;bottom:4.8rem;writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);white-space:nowrap;font:700 1rem/1.2 var(--cuerpo)}
-  .panos.cinco .pano:not(.abierta) .cara{right:calc(50% - 1.25rem)}
-  .panos.cinco .pano:not(.abierta)>img{transform:translateY(-36%) scale(.3)}
-  .viaje .pano .dentro h3{font-size:1.3rem}
-  .viaje .pano .dentro p{font-size:.95rem;line-height:1.36;margin-top:.4rem}
-  .viaje .pano .dentro .boton{margin-top:.7rem;min-height:2.6rem;padding-block:.4rem .34rem}
-  .panos.cinco .pano.abierta>img{transform:scale(.62)}
-  .panos.cinco .pano .dentro{width:calc(100% - var(--h)*.56)}
+/* Tarjetas: cerradas muestran dibujo y nombre; al bajar crecen hacia arriba y quedan abiertas */
+@media(min-width:78.01rem) and (min-aspect-ratio:21/20){
+  .lugar:has([data-paso]){min-height:210vh;min-height:210svh}
+  .viaje .con-banda .fijo{gap:calc(clamp(66px,5.7vw,92px)*.98);padding-bottom:2.2rem}
+  .viaje .tirada{display:flex;align-items:center;justify-content:space-between;gap:2rem;width:100%}
+  .viaje .derecha .tirada{flex-direction:row-reverse}
+  .viaje .tirada h2{font-size:clamp(2rem,3vw,3rem)}
+  .viaje .tirada .acciones{margin:0;flex:none}
+  .viaje .panos.lista{--h:clamp(22rem,62svh,33rem);--dib:min(clamp(5rem,24svh - 3.6rem,11.5rem),11.6vw);align-items:flex-end;height:var(--h)}
+  .viaje .panos.lista .pano{flex:1 1 0;height:calc(var(--dib) + 4.4rem);overflow:clip;transition:height .65s cubic-bezier(.22,1.12,.36,1),background-color .35s,box-shadow .35s,translate .22s}
+  .viaje .panos.lista .pano.abierta{height:100%}
+  .viaje .panos.lista .pano>img{left:0;right:0;margin-inline:auto;top:.9rem;bottom:auto;height:var(--dib);filter:none;transform:none;transition:none}
+  .viaje .panos.lista .pano.arte>img{height:calc(var(--dib) - .4rem);top:1.1rem;border-width:5px;border-radius:9px;transform:rotate(-4deg)}
+  .viaje .panos.lista .pano button span{left:1.1rem;right:1.1rem;top:calc(var(--dib) + 1.35rem);bottom:auto;writing-mode:horizontal-tb;transform:none;white-space:normal;text-align:center;font:400 clamp(1rem,1.2vw,1.25rem)/1.1 var(--titulo)}
+  .viaje .panos.lista .pano .cara{right:.8rem;bottom:auto;top:.8rem;width:1.9rem;height:1.9rem;border-radius:.5rem}
+  .viaje .panos.lista :is(.pano,.abierta) .cara{transition:none}
+  .viaje .panos.lista .dentro{left:0;right:0;width:auto;max-width:none;top:calc(var(--dib) + 1.3rem);bottom:0;padding:0 1.15rem 1.2rem;justify-content:flex-start}
+  .viaje .dentro h3{font-size:clamp(1.1rem,1.46vw,1.55rem)}
+  .viaje .dentro p{font-size:clamp(.94rem,1.12vw,1.12rem);line-height:1.38;margin-top:.5rem}
+  .viaje .dentro :is(.boton,.ver,.compra){margin-top:auto}
+  .viaje .dentro p:has(+:is(.boton,.ver,.compra)){margin-bottom:.6rem}
+  .viaje .dentro .boton{min-height:2.6rem;padding:.45rem .8rem .36rem;font-size:.95rem;white-space:nowrap}
+  .viaje .dentro .compra{gap:.45rem .9rem}
+  .viaje .dentro .compra :is(.boton,.ver){margin:0}
+  .viaje .panos.lista.pizarras .dentro{padding:0 1.45rem 1.6rem}
+  .viaje .panos.lista.pizarras .cara{top:1.3rem;right:1.3rem}
+  .viaje .panos.lista.pizarras .pano>img{top:1.2rem}
+  .viaje .panos.lista.libros .dentro{padding:0 1.7rem 1.75rem 2.9rem}
+  .viaje .panos.lista.libros .pano button span{left:2.4rem;right:1.4rem}
+  .viaje .panos.lista.libros .pano>img{left:1.1rem;top:1.2rem}
+  .viaje .panos.lista.libros .cara{top:1.4rem;right:1.4rem}
+  .pizarras .pano::after{display:none}
 }
+@media(hover:hover){
+  .viaje .lista .pano:not(.abierta):hover{flex-grow:1;translate:0 -6px}
+}
+.viaje .panos.lista .pano.elegida{translate:0 -.9rem;outline:5px solid #ffc24d;outline-offset:3px}
+
+@media(min-width:78.01rem) and (max-width:88rem){.al-campus .ico{display:none}}
+
+/* Lista vertical: teléfonos, tabletas y ventanas angostas */
+@media(max-width:78rem),(max-aspect-ratio:21/20){
+  .viaje .viajero{--d:72px}
+  .viaje .inicio .fijo{display:flex;padding-bottom:1.5rem}
+  .teclas a{font-size:clamp(.75rem,1.36vw,1.1rem)}
+}
+@media(max-width:78rem){
+  #menu.visible{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;padding-top:.8rem}
+  #menu>a{gap:.35rem;padding:.6rem .2rem;border:0;border-radius:14px;font-size:.95rem;color:#fff;box-shadow:0 4px 0 #071f42}
+  #menu>a[aria-current]{color:var(--tinta)}
+  #menu img{height:3.6rem}
+}
+@media(max-width:52rem){
+  .teclas{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem .5rem}
+  .teclas a{gap:.15rem;padding:.45rem .2rem .5rem;border-radius:13px;font-size:.92rem;box-shadow:0 4px 0 #071f42}
+  .teclas .cursor a{box-shadow:0 4px 0 #b9741a}
+  .teclas img{height:clamp(2.2rem,6.4svh,4rem)}
+}
+@media(min-width:44.01rem) and (max-width:78rem),(min-width:44.01rem) and (max-aspect-ratio:21/20){
+  .viaje .panos.lista{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:1rem}
+}
+@media(max-width:23rem){.teclas a,#menu>a{font-size:.78rem}}
+.sin-anim,.sin-anim *{transition:none!important}
 
 /* Textos completos */
 .tierra .cabeza{max-width:44rem;margin-bottom:1.6rem}

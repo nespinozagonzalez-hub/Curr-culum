@@ -4,7 +4,7 @@
    - En las páginas interiores solo hay una escena, que reacciona al scroll y al mouse. */
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const corta = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mezcla = (a, b, t) => a + (b - a) * t, suave = (t) => t * t * (3 - 2 * t);
-const vertical = matchMedia('(max-width:60rem),(max-aspect-ratio:21/20)');
+const vertical = matchMedia('(max-width:78rem),(max-aspect-ratio:21/20)');
 const mouse = { x: 0, y: 0, sx: 0, sy: 0, px: -999, py: -999 };
 if (!quieto && matchMedia('(pointer:fine)').matches) addEventListener('pointermove', (e) => { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; mouse.px = e.clientX; mouse.py = e.clientY; }, { passive: true });
 
@@ -76,8 +76,8 @@ class Dado {
   }
 }
 
-/* Dónde se para el dado: sobre el borde de arriba del panel n. En teléfonos, siempre arriba a la derecha de la lista. */
-function percha(b, n, d) { const r = b.getBoundingClientRect(); if (vertical.matches) return [r.right - d * .66, r.top - d * .47]; const l = b.children[n], q = l.getBoundingClientRect(); /* si el título va a la derecha, el dado se posa a la izquierda del panel para no tapar los botones */ return [b.closest('.derecha') ? Math.min(q.left + Math.min(q.width / 2, d * .66), b.closest('.derecha').querySelector('.tirada :is(h1,h2)').getBoundingClientRect().left - d * .62) : q.right - Math.min(q.width / 2, d * 1.05), r.top - d * .455]; }
+/* Dónde se para el dado: sobre el borde de arriba del panel n. En teléfonos, en su esquina derecha. */
+function percha(b, n, d) { const q = b.children[n].getBoundingClientRect(); return vertical.matches ? [q.right - d * .7, q.top - d * .3] : [q.left + q.width / 2, q.top - d * .455]; }
 /* El panel acusa el golpe cuando el dado le cae encima. */
 const golpea = (b, n) => { const l = b.children[n]; l.classList.remove('golpe'); void l.offsetWidth; l.classList.add('golpe'); };
 const caraDe = (dado) => ((Math.round(dado.f / 10) % 6) + 6) % 6;
@@ -89,10 +89,17 @@ if (viaje) {
   const lugares = [...viaje.querySelectorAll('.lugar')], cortina = mundo.querySelector('.cortina'), lapices = [...cortina.children];
   /* La banda de paneles de cada escena (la portada no tiene). */
   const bandas = escenas.map((e) => viaje.querySelector(`.lugar[data-lugar=${e.el.dataset.escena}] .panos`)), pasos = bandas.filter((b) => b && 'paso' in b.dataset).map((b) => ({ b, l: b.closest('.lugar') }));
-  const dado = new Dado(mundo.querySelector('.viajero')), aire = quieto ? null : new Aire(mundo.querySelector('.aire')), senales = [...viaje.querySelectorAll('.senales li')].map((l) => ({ l, x: +l.dataset.x, y: +l.dataset.y, z: +l.dataset.z }));
+  const dado = new Dado(viaje.querySelector('.viajero')), aire = quieto ? null : new Aire(mundo.querySelector('.aire')), senales = [...viaje.querySelectorAll('.senales li')].map((l) => ({ l, x: +l.dataset.x, y: +l.dataset.y, z: +l.dataset.z }));
   let W, H, cortes = [], tramos = [], activa = -1, yAnt = scrollY, entrada = quieto ? 0 : 1, previo = 0, vivo = false, visible = true;
   /* Dónde descansa el dado cuando no hay panel: portada y llegada a los juegos (fracción de pantalla). */
-  const REPOSO = { 0: [.4, .875], 3: [.47, .86] }, REPOSO_V = { 0: [.72, .9], 3: [.84, .9] };
+  const REPOSO = { 3: [.47, .86] }, REPOSO_V = { 3: [.84, .9] };
+  /* En la portada el dado es el cursor del menú: salta a la tecla que se señala. */
+  const teclado = viaje.querySelector('.inicio .teclas'), teclas = [...teclado.children]; let cursor = vertical.matches ? 2 : 0, brinco = null;
+  const senala = (n) => { if (n === cursor) return; brinco = { de: cursor, t0: performance.now() }; teclas[cursor].classList.remove('cursor'); cursor = n; teclas[n].classList.add('cursor'); dado.lanzar(n % 6 + 1, 420, 1).then(() => { if (!quieto) golpea(teclado, n); }); };
+  teclas[cursor].classList.add('cursor');
+  teclas.forEach((t, n) => { t.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') senala(n); }); t.addEventListener('focusin', () => senala(n)); });
+  const columnas = () => teclas.filter((t) => t.offsetTop === teclas[0].offsetTop).length;
+  teclado.addEventListener('keydown', (e) => { const m = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columnas(), ArrowUp: -columnas() }[e.key]; const n = cursor + m; if (m && teclas[n]) { e.preventDefault(); teclas[n].firstElementChild.focus(); } });
   let pan = 0, viaja = null; /* viaja: salto del dado entre dos paneles de una banda */
   const ALTURAS = [.1, .55, .28, .82, .45, 1, .2, .7, .38];
 
@@ -100,7 +107,7 @@ if (viaje) {
     W = innerWidth; H = mundo.clientHeight; const base = viaje.getBoundingClientRect().top + scrollY;
     const inicios = escenas.map((e) => { const l = lugares.find((s) => s.dataset.lugar === e.el.dataset.escena); return l.getBoundingClientRect().top + scrollY - base; });
     cortes = inicios.slice(1).map((y) => y - H * (vertical.matches ? .42 : .5)); tramos = escenas.map((_, i) => [i ? cortes[i - 1] : 0, i < cortes.length ? cortes[i] : viaje.offsetHeight - H * .6]); mide.base = base;
-    senales.forEach((s) => { s.w = s.l.offsetWidth; s.h = s.l.offsetHeight; }); aire?.medida(); const n = aire?.n; if (aire && n) { aire.n = ''; aire.escena(n); }
+    senales.forEach((s) => { s.w = s.l.offsetWidth; s.h = s.l.offsetHeight; }); if (mide.W === W && mide.H === H) return; mide.W = W; mide.H = H; aire?.medida(); const n = aire?.n; if (aire && n) { aire.n = ''; aire.escena(n); }
   }
   function cambia(i) {
     if (i === activa) return; activa = i; escenas.forEach((e, k) => e.el.classList.toggle('activa', k === i)); carga(escenas[i].el); const sig = escenas[i + 1]?.el; if (sig) { carga(sig); sig.querySelectorAll('.capa img').forEach((m) => m.decode?.().catch(() => {})); }
@@ -108,12 +115,13 @@ if (viaje) {
   }
   function lugarDado(i, d, m) {
     const b = bandas[i], R = (vertical.matches ? REPOSO_V : REPOSO)[i]; let x, y, arco = 0;
+    if (i === 0) { [x, y] = percha(teclado, cursor, d); if (brinco) { const t = suave(corta((performance.now() - brinco.t0) / 420)), A = percha(teclado, brinco.de, d); x = mezcla(A[0], x, t); y = mezcla(A[1], y, t); if (t >= 1) brinco = null; } return [x - m.left, y - m.top, 0]; }
     if (b) {
       const g = b.gami; [x, y] = percha(b, Math.max(0, g?.n ?? 0), d);
       if (viaja?.b === b) { const t = suave(corta((performance.now() - viaja.t0) / viaja.ms)), A = percha(b, viaja.de, d), B = percha(b, viaja.a, d); x = mezcla(A[0], B[0], t); y = B[1]; if (t >= 1) viaja = null; }
       x -= m.left; y -= m.top;
     }
-    if (R) { const llega = b ? suave(corta(1 - (y - H * .4) / (H * .7))) : 0; x = b ? mezcla(R[0] * W, x, llega) : R[0] * W; y = b ? mezcla(R[1] * H, y, llega) : R[1] * H; if (llega > 0 && llega < 1) arco = Math.sin(llega * Math.PI) * H * .16; }
+    if (R) { const llega = b ? suave(corta(vertical.matches ? (H * .72 - b.getBoundingClientRect().top + m.top) / (H * .1) : 1 - (b.getBoundingClientRect().top - m.top - H * .4) / (H * .7))) : 0; x = b ? mezcla(R[0] * W, x, llega) : R[0] * W; y = b ? mezcla(R[1] * H, y, llega) : R[1] * H; if (llega > 0 && llega < 1) arco = Math.sin(llega * Math.PI) * H * .16; }
     return [x, y, arco];
   }
   /* El dado cae en el panel n. */
@@ -129,8 +137,9 @@ if (viaje) {
     const [a, b] = tramos[i], p = quieto ? .12 : corta((y - a) / (b - a), 0, 1.05) - (i ? 0 : suave(entrada) * .16);
     /* Al llegar la baraja, las cartas salen volando hacia arriba y dejan libre el título. */
     const fuga = i === 3 ? suave(corta(1 - (bandas[3].getBoundingClientRect().top - H * .55) / (H * .5))) : 0;
-    /* El scroll recorre los paneles de lado a lado, hasta que la persona elige uno. */
-    if (!vertical.matches) for (const { b, l } of pasos) { const g = b.gami, r = l.getBoundingClientRect(); if (!g) continue; if (r.bottom < 0 || r.top > H) { g.tocada = false; continue; } const q = -r.top / Math.max(1, r.height - H); if (!g.tocada && !quieto && q > -.3 && q < 1.02) g.abre(Math.min(g.total - 1, Math.max(0, Math.floor(q * g.total)))); if (!quieto) b.style.setProperty('--ent', corta(r.top / H).toFixed(3)); }
+    /* El scroll abre los paneles uno a uno y no los vuelve a cerrar. */
+    if (!vertical.matches) for (const { b, l } of pasos) { const g = b.gami, r = l.getBoundingClientRect(); if (!g) continue; if (r.bottom < 0 || r.top > H) { g.tocada = false; continue; } const q = -r.top / Math.max(1, r.height - H); if (!quieto && q > -.3) { const n = Math.min(g.total - 1, Math.max(0, 1 + Math.floor((q - .05) / .7 * (g.total - 1)))); g.hasta(n); if (!g.tocada && q < 1.02) g.abre(n); } if (!quieto) b.style.setProperty('--ent', corta(r.top / H).toFixed(3)); }
+    else if (!quieto) for (const { b } of pasos) { const g = b.gami, r = b.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) { g.tocada = false; continue; } let n = -1; for (const l of b.children) { if (l.getBoundingClientRect().top > H * .78) break; n++; } if (n >= 0) { g.hasta(n); if (!g.tocada) g.abre(n); } }
     /* En teléfonos el paisaje se apaga a medida que sube el texto, para que se lea bien. */
     if (vertical.matches) { const l = lugares.filter((s) => s.dataset.lugar === escenas[i].el.dataset.escena); let q = 0; if (i) for (const s of l) { const r = s.firstElementChild.getBoundingClientRect(); if (r.bottom > H * .15) q = Math.max(q, corta((H * .56 - r.top) / (H * .36))); } mundo.style.setProperty('--tapa', q.toFixed(3)); }
     const ga = bandas[i]?.gami; pan += ((ga && !quieto ? ga.n / (ga.total - 1) - .5 : 0) - pan) * Math.min(1, dt * 2.6);
@@ -142,7 +151,7 @@ if (viaje) {
     /* Dado */
     if (!quieto) {
       const d = dado.el.offsetWidth, m = mundo.getBoundingClientRect(); let [x, yy, arco] = lugarDado(i, d, m);
-      if (t >= 0) { const A = lugarDado(k, d, m), B = lugarDado(k + 1, d, m), s = suave(t); x = mezcla(A[0], B[0], s); yy = mezcla(A[1], B[1], s); arco = Math.sin(t * Math.PI) * H * .46; }
+      if (t >= 0) { const A = lugarDado(k, d, m), B = lugarDado(k + 1, d, m), s = vertical.matches ? suave(corta((t - .32) / .36)) : suave(t); x = mezcla(A[0], B[0], s); yy = mezcla(A[1], B[1], s); arco = Math.sin((vertical.matches ? s : t) * Math.PI) * H * .46; }
       const g = bandas[i]?.gami, quieta = g && t < 0 && arco === 0 && yy < H * .9;
       if (quieta && !dado.tiro && cara() !== g.n) dado.lanzar(g.n + 1, 480, 1);
       dado.rueda(quieta ? 0 : dy, dt); const alto2 = arco + dado.salto * d * 1.5;
