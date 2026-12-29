@@ -1,34 +1,28 @@
-# Currículum web · actualización octubre 2026
+# Currículum web de Nicolás Espinoza González
 
-## Checklist de implementación
-- [x] Rama de respaldo del diseño anterior: `respaldo-previo-cv-2026`.
-- [x] Cabecera profesional actualizada hacia docencia universitaria, investigación y diseño de experiencias.
-- [x] Perfil y competencias ampliados a investigación, diseño instruccional y prototipado web.
-- [x] Experiencia en Universidad Autónoma de Chile actualizada, incluyendo los dos cursos.
-- [x] Formación UNIR actualizada a trabajo final evaluado «Apto».
-- [x] Nueva sección de investigación: tesis, congreso Nodos aceptado, artículos en preparación y proyección doctoral.
-- [x] Nueva sección de evidencias con indicadores contextualizados.
-- [x] Cuatro proyectos destacados (Buscadores, BioDex, Bestiarium, Gamificación 0 a 100).
-- [x] Se conservan las 12 tarjetas originales de proyectos y los 5 videos de charlas.
-- [x] Página `cv.html` simplificada para impresión y guardar como PDF desde el navegador.
-- [x] Navegación con fragmentos `#investigacion`, `#portafolio`, etc.
-- [x] Navegación por teclado, estados ARIA y enlace para saltar contenido.
-- [x] Metadatos de compartición social y datos estructurados Person.
-- [x] Mejoras CSS responsive, foco visible y reducción de movimiento.
-- [x] Verificación estática: 10 pestañas y 10 paneles emparejados, sin IDs duplicados.
-- [x] Confirmación de escritura en GitHub (commits en rama principal).
+Sitio estático publicado con GitHub Pages en https://nespinozagonzalez-hub.github.io/Curr-culum/
 
-## Verificación final fuera del editor
-- [ ] Comprobar en navegador la publicación de GitHub Pages, que puede demorarse respecto del commit.
-- [ ] Comprobar todos los enlaces a otros proyectos publicados.
-- [ ] Probar navegación, vista móvil y compatibilidad con lectores de pantalla en navegador real.
-- [ ] Generar y revisar el PDF a través de «Imprimir / guardar como PDF» en `cv.html`.
-- [ ] Corroborar denominaciones formales de credenciales y cargos con certificados antes de difundir masivamente.
+Usa el mismo diseño de gamiaula.com: cinco paisajes en capas, paneles que se abren y un dado que marca el panel abierto.
 
-## Enlaces
-- [Portafolio](https://nespinozagonzalez-hub.github.io/Curr-culum/)
-- [Investigación](https://nespinozagonzalez-hub.github.io/Curr-culum/#investigacion)
-- [Proyectos](https://nespinozagonzalez-hub.github.io/Curr-culum/#portafolio)
-- [CV imprimible](https://nespinozagonzalez-hub.github.io/Curr-culum/cv.html)
+## Archivos
 
-Los proyectos de investigación en preparación se etiquetan según su estado real. No se atribuyen publicaciones o grados doctorales inexistentes.
+| Archivo | Para qué sirve |
+| --- | --- |
+| `index.html` | La página principal. Aquí se cambian todos los textos. |
+| `cv.html` | El CV en hojas A4, para leer o imprimir. |
+| `CV-Nicolas-Espinoza.pdf` | El CV en PDF que abre el botón del menú. |
+| `assets/cv.css` y `assets/cv.js` | Lo propio del currículum: tablas, listas, contacto y menú en teléfonos. |
+| `assets/mundo/` | Paisajes, dibujos, letra y movimiento, copiados de gamiaula.com. |
+
+## Cómo actualizar
+
+1. Un cargo nuevo va en la tabla «Trayectoria completa» de `index.html` y también en `cv.html`.
+2. Un panel es un `<li class="pano">`. Al agregar o quitar uno, corregir `--i` y el número de puntos de su cara.
+3. Después de editar `cv.html`, abrirlo en Chrome, imprimir como PDF en A4 sin márgenes y con gráficos de fondo, y reemplazar `CV-Nicolas-Espinoza.pdf`.
+4. Después de editar un CSS o un JS, subir el número de versión en `index.html` (`cv.css?v=1` pasa a `cv.css?v=2`).
+
+Las direcciones antiguas (`#cv`, `#experiencia`, `#formacion`, `#investigacion`, `#impacto`, `#gamiaula`, `#portafolio`, `#charlas`, `#contacto`) siguen funcionando.
+
+## Versiones anteriores
+
+La página de octubre de 2026 está en la rama `respaldo-octubre-2026` y la anterior a esa en `respaldo-previo-cv-2026`.
